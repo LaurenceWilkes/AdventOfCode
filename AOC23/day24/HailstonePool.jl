@@ -43,6 +43,59 @@ function particlepairs(filename,lb,ub)
     return S
 end
 
+wedge(a,b) = [a[2]*b[3]-a[3]*b[2],a[1]*b[3]-a[3]*b[1],a[1]*b[2]-a[2]*b[1]]
+
+wedgemat(a) = reshape([0,a[3],a[2],a[3],0,-a[1],-a[2],-a[1],0],3,3)
+
+function twoblock(A,B)
+    C = zeros(Int, 6, 6)
+    C[1:3,1:3] = A
+    C[4:6,4:6] = B
+    C
+end
+
+function solveeqs(P,V)
+    lP = length(P)
+
+    # a,b,c,d,e = 1,1,1,1,1
+    # while a == b || b == c || c == d || d == e || a == c || b == d || c == e || d == a || e == b || a == e
+    #     (a,b,c,d,e) = rand(1:length(P),5)
+    # end
+    # pairset = [(a,b),(b,c),(a,c),(a,d),(b,d),(c,d),(a,e),(b,e),(c,e),(d,e)]
+
+    pairset = [(1,2),(2,3),(1,3)]
+
+    # Mat = vcat([twoblock(wedgemat(V[i]-V[j]),wedgemat(P[j]-P[i])) for (i,j) in pairset]...)
+
+    pvmats = [hcat(wedgemat(V[i]-V[j]),wedgemat(P[j]-P[i])) for (i,j) in pairset]
+    resvecs = [wedge(P[j],V[j]) .- wedge(P[i],V[i]) for (i,j) in pairset]
+    Mat = BigInt.(-vcat(pvmats...)) .// 1
+    b = BigInt.(vcat(resvecs...)) .// 1
+    # Mat \ b
+    # display(Mat)
+    (Mat' * Mat) \ (Mat' * b)
+end
+
+function rockthrow(filename)
+    particles = getarray(filename)
+    P = [p[1] for p in particles]
+    V = [p[2] for p in particles]
+    p = solveeqs(P,V)
+    println(p)
+    sum(p[1:3])
+end
+
+
+@time begin
+    println("Part 1: ", particlepairs("input", 200000000000000, 400000000000000))
+    println("Part 2: ", rockthrow("input"))
+end
+
+
+############
+## Unused ##
+############
+
 # function objective_eq(p, v, t, P, V)
 #     O = []
 #     for i in eachindex(P)
@@ -74,38 +127,6 @@ end
 
 # wedgevec(a,b) = [a[2]*b[3]-a[3]*b[2],a[3]*b[1]-a[1]*b[3],a[1]*b[2]-a[2]*b[1]]'
 
-wedge(a,b) = [a[2]*b[3]-a[3]*b[2],a[1]*b[3]-a[3]*b[1],a[1]*b[2]-a[2]*b[1]]
-
-wedgemat(a) = reshape([0,a[3],a[2],a[3],0,-a[1],-a[2],-a[1],0],3,3)
-
-function twoblock(A,B)
-    C = zeros(Int, 6, 6)
-    C[1:3,1:3] = A
-    C[4:6,4:6] = B
-    C
-end
-
-function solveeqs(P,V)
-    lP = length(P)
-
-    # a,b,c,d,e = 1,1,1,1,1
-    # while a == b || b == c || c == d || d == e || a == c || b == d || c == e || d == a || e == b || a == e
-    #     (a,b,c,d,e) = rand(1:length(P),5)
-    # end
-    # pairset = [(a,b),(b,c),(a,c),(a,d),(b,d),(c,d),(a,e),(b,e),(c,e),(d,e)]
-
-    pairset = [(1,2),(2,3),(1,3)]
-
-    # Mat = vcat([twoblock(wedgemat(V[i]-V[j]),wedgemat(P[j]-P[i])) for (i,j) in pairset]...)
-
-    pvmats = [hcat(wedgemat(V[i]-V[j]),wedgemat(P[j]-P[i])) for (i,j) in pairset]
-    resvecs = [wedge(P[j],V[j]) .- wedge(P[i],V[i]) for (i,j) in pairset]
-    Mat = BigInt.(-vcat(pvmats...)) .// 1
-    b = BigInt.(vcat(resvecs...)) .// 1
-    # Mat \ b
-    # display(Mat)
-    inv(Mat' * Mat) * Mat' * b
-end
 
 # function solveeqs(P,V)
 #     lP = length(P)
@@ -127,14 +148,6 @@ end
 #     inv(Mat' * Mat) * Mat' * b
 # end
 
-function rockthrow(filename)
-    particles = getarray(filename)
-    P = [p[1] for p in particles]
-    V = [p[2] for p in particles]
-    p = solveeqs(P,V)
-    println(p)
-    sum(p[1:3])
-end
 
 # function rockthrow(filename)
 #     particles = getarray(filename)
@@ -151,8 +164,5 @@ end
 
 # @time particlepairs("eg",7,27)
 # @time particlepairs("input",200000000000000,400000000000000)
-
-
-@time rockthrow("input")
 
 # pathcross2d([[19,13],[-2,1]],[[18,19],[-1,-1]])

@@ -16,7 +16,7 @@ const vector<string> seaMonster = {
 };
 
 struct Tile {
-    long id;                       // Unique tile ID
+    long id;                      // Unique tile ID
     vector<string> data;          // Full tile grid (for the interior)
     vector<string> edges;         // Edges stored as [top, right, bottom, left]
     int rotation_state = 0;       // Current rotation state (0, 90, 180, 270 degrees)

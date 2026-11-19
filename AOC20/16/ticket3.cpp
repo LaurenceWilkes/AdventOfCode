@@ -80,7 +80,7 @@ bool isTicketValid(const vector<int>& ticket, const vector<Rule>& rules) {
 
 map<string, set<int>> determineFieldPositions(
     const vector<vector<int>>& validTickets, const vector<Rule>& rules) {
-    
+
     int numFields = validTickets[0].size();
     map<string, set<int>> possiblePositions;
 

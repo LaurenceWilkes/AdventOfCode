@@ -19,7 +19,7 @@ public class Main {
 
   record ParsedPacket(Packet packet, int next) {}
 
-  static class Packet {
+  static abstract class Packet {
       int version;
       int typeID;
 
@@ -32,9 +32,7 @@ public class Main {
         return version;
       }
 
-      long eval() {
-        return -1L; // should never be seen...
-      }
+      abstract long eval();
 
   } // Packet class
 

@@ -7,9 +7,9 @@ using namespace std;
 
 int mod1(int x, int n) {return (((x % n) + n - 1) % n) + 1;}
 
-vector<int> shuffleCups(vector<int> input, int moves) {
+vector<int> shuffleCups(const vector<int>& input, int moves) {
     int n = input.size();
-    vector<int> nextCup(n);
+    vector<int> nextCup(n + 1);
     for (int i = 0; i < n; i++) {
         nextCup[input[i]] = input[(i + 1) % n];
     }
@@ -34,10 +34,10 @@ vector<int> shuffleCups(vector<int> input, int moves) {
     return nextCup;
 } // shuffleCups
 
-string afterOne(vector<int> nextCup) {
+string afterOne(const vector<int>& nextCup) {
     string outString = "";
     int current = 1;
-    int n = nextCup.size();
+    int n = nextCup.size() - 1;
     for (int i = 0; i < n-1; i++) {
 	current = nextCup[current];
         outString += to_string(current);
@@ -47,7 +47,7 @@ string afterOne(vector<int> nextCup) {
 
 vector<int> readInput(string filename) {
     ifstream f(filename);
-    string line; 
+    string line;
     getline(f, line);
     vector<int> out;
     for (char c : line) {
